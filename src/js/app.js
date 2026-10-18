@@ -73,13 +73,42 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 3. Initialize Theme Toggle
+    // 3. Initialize Theme Toggle & Persistence
     const themeBtn = document.getElementById('theme-toggle-btn');
+    const themeIcon = themeBtn ? themeBtn.querySelector('svg') : null;
+
+    function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        try {
+            localStorage.setItem('opentirebalance_theme', theme);
+        } catch (e) {}
+
+        if (themeIcon) {
+            if (theme === 'light') {
+                // Sun Icon
+                themeIcon.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                `;
+                themeBtn.setAttribute('title', 'Switch to Dark Mode');
+            } else {
+                // Moon Icon
+                themeIcon.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                `;
+                themeBtn.setAttribute('title', 'Switch to Light Mode');
+            }
+        }
+    }
+
+    // Load initial theme from localStorage
+    const savedTheme = localStorage.getItem('opentirebalance_theme') || 'dark';
+    applyTheme(savedTheme);
+
     if (themeBtn) {
         themeBtn.addEventListener('click', () => {
             const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
             const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-theme', newTheme);
+            applyTheme(newTheme);
         });
     }
 

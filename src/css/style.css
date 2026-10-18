@@ -15,6 +15,9 @@
     --text-secondary: #94a3b8;
     --text-muted: #64748b;
     
+    --card-surface: rgba(19, 27, 46, 0.75);
+    --metric-bg: rgba(0, 0, 0, 0.25);
+    
     --accent-orange: #f37021;
     --accent-blue: #0284c7;
     --accent-cyan: #06b6d4;
@@ -40,20 +43,23 @@
 }
 
 [data-theme="light"] {
-    --bg-primary: #f8fafc;
+    --bg-primary: #f1f5f9;
     --bg-secondary: #ffffff;
-    --bg-tertiary: #f1f5f9;
-    --bg-glass: rgba(255, 255, 255, 0.85);
-    --border-glass: rgba(0, 0, 0, 0.08);
-    --border-accent: rgba(243, 112, 33, 0.4);
+    --bg-tertiary: #e2e8f0;
+    --bg-glass: rgba(255, 255, 255, 0.92);
+    --border-glass: rgba(148, 163, 184, 0.35);
+    --border-accent: rgba(243, 112, 33, 0.5);
     
     --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-muted: #94a3b8;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
     
-    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
-    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.12);
+    --card-surface: #ffffff;
+    --metric-bg: #f8fafc;
+    
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.04);
+    --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.08), 0 4px 8px rgba(0, 0, 0, 0.04);
 }
 
 * {
@@ -224,9 +230,10 @@ body {
 
 .tab-btn.active {
     background: var(--bg-tertiary);
-    color: #fff;
+    color: var(--text-primary);
     border: 1px solid var(--border-glass);
     box-shadow: var(--shadow-sm);
+    font-weight: 700;
 }
 
 .tab-btn svg {
@@ -404,7 +411,7 @@ body {
     text-align: center;
     padding: 2rem 1.5rem;
     border-radius: var(--radius-lg);
-    background: var(--bg-tertiary);
+    background: var(--card-surface);
     border: 1px solid var(--border-glass);
     position: relative;
     overflow: hidden;
@@ -453,7 +460,7 @@ body {
 }
 
 .metric-box {
-    background: rgba(0, 0, 0, 0.2);
+    background: var(--metric-bg);
     padding: 0.75rem;
     border-radius: var(--radius-md);
     border: 1px solid var(--border-glass);
@@ -593,7 +600,7 @@ body {
 }
 
 .fleet-tot-card {
-    background: rgba(0, 0, 0, 0.25);
+    background: var(--card-surface);
     padding: 1rem;
     border-radius: var(--radius-md);
     border: 1px solid var(--border-glass);
