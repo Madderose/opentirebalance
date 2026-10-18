@@ -7,6 +7,8 @@
 [![Platform: Web / PWA](https://img.shields.io/badge/Platform-PWA%20Offline-orange.svg)](src/index.html)
 [![Tire Database: 1109](https://img.shields.io/badge/Catalog-1109%20Tires-green.svg)](data/normalized_tires.json)
 
+![OpenTireBalance Interface](docs/screenshots/screenshot_opentirebalance.png)
+
 ---
 
 ## English Summary
