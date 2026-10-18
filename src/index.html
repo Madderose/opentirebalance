@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenTireBalance — Dynamic Tire Balancing Beads Calculator</title>
+    <meta name="description" content="Universal high-precision dynamic tire balancing beads calculator and physics extrapolation engine for commercial trucks, 4x4, SUVs, and custom tires. Open Source.">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚖️</text></svg>">
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+        <div class="brand-wrapper">
+            <div class="brand-logo">M+</div>
+            <div class="brand-info">
+                <h1>OpenTireBalance</h1>
+                <div class="brand-tagline">Universal Dynamic Tire Balancing Beads Calculator & Extrapolation Engine</div>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <!-- Unit Switcher -->
+            <div class="unit-switch" role="group" aria-label="Units">
+                <button class="unit-btn active" data-unit="metric" id="btn-metric">Metric (g / mm)</button>
+                <button class="unit-btn" data-unit="imperial" id="btn-imperial">Imperial (oz / in)</button>
+            </div>
+
+            <!-- Theme Toggle -->
+            <button class="btn-icon" id="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle Theme">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs-nav" role="tablist">
+        <button class="tab-btn active" data-tab="tab-catalog" role="tab">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            Tire Catalog & Lookup
+        </button>
+        <button class="tab-btn" data-tab="tab-extrapolator" role="tab">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            Universal Extrapolator (Physics)
+        </button>
+        <button class="tab-btn" data-tab="tab-fleet" role="tab">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/></svg>
+            Fleet & Workshop Manager
+        </button>
+        <button class="tab-btn" data-tab="tab-science" role="tab">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            Science & Guidelines
+        </button>
+    </nav>
+
+    <!-- TAB 1: Catalog & Quick Lookup -->
+    <section id="tab-catalog" class="tab-pane active">
+        <div class="grid-layout">
+            <!-- Left: Search & Cascade Selectors -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Select or Search Tire Size</h2>
+                    <p class="card-subtitle">Search across 1,109 verified manufacturer application chart sizes</p>
+                </div>
+
+                <!-- Instant Autocomplete Search -->
+                <div class="search-wrapper">
+                    <svg class="search-icon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input type="text" id="search-input" class="search-input" placeholder="Quick search: e.g. 315/80R22.5, 35X12.5, 11R22.5...">
+                    <div id="search-results" class="search-results-dropdown"></div>
+                </div>
+
+                <div style="display: flex; align-items: center; margin: 1rem 0; color: var(--text-muted); font-size: 0.8rem;">
+                    <span style="flex: 1; height: 1px; background: var(--border-glass);"></span>
+                    <span style="padding: 0 0.75rem; text-transform: uppercase;">Or Filter Step-by-Step</span>
+                    <span style="flex: 1; height: 1px; background: var(--border-glass);"></span>
+                </div>
+
+                <!-- Cascade Dropdowns -->
+                <div class="form-group">
+                    <label for="select-rim" class="form-label">1. Rim Diameter (Jante)</label>
+                    <select id="select-rim" class="form-select"></select>
+                </div>
+
+                <div class="form-group">
+                    <label for="select-ratio" class="form-label">2. Aspect Ratio (Série / Hauteur)</label>
+                    <select id="select-ratio" class="form-select" disabled>
+                        <option value="">&darr; Select Rim First &darr;</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="select-width" class="form-label">3. Tire Width (Largeur)</label>
+                    <select id="select-width" class="form-select" disabled>
+                        <option value="">&darr; Select Ratio First &darr;</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Right: Dynamic Result Card & Visualizer -->
+            <div class="card">
+                <div class="recommendation-panel">
+                    <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); margin-bottom: 0.25rem;">Recommended Dosage</div>
+                    <div id="rec-tire-size" class="rec-tire-size">315/80R22.5</div>
+
+                    <div class="rec-badge-wrapper">
+                        <div id="rec-badge" class="rec-badge" style="background-color: #9bc13c;">
+                            <span id="rec-badge-sku" class="rec-badge-sku">MTP500</span>
+                            <span id="rec-badge-weight" class="rec-badge-weight">454 g (16.0 oz)</span>
+                        </div>
+                    </div>
+
+                    <!-- Visualizer Container -->
+                    <div id="visualizer-stage" class="visualizer-card"></div>
+
+                    <!-- Key Metrics Grid -->
+                    <div class="rec-metrics-grid">
+                        <div class="metric-box">
+                            <div class="metric-label">Outer Diameter</div>
+                            <div id="rec-tire-od" class="metric-val">1076 mm</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-label">Section Width</div>
+                            <div id="rec-tire-width" class="metric-val">315 mm</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-label">Fleet Tub SKU</div>
+                            <div id="rec-tub-sku" class="metric-val" style="color: var(--accent-orange);">MFP500</div>
+                        </div>
+                    </div>
+
+                    <div style="display: none;">
+                        <span id="rec-tread-area"></span>
+                    </div>
+
+                    <!-- Dynamic Notices -->
+                    <div id="notice-static" class="notice-box notice-warning" style="display: none;">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        <div><strong>Static Pre-Balance Recommended:</strong> Due to low profile or aggressive width, use beads in combination with an initial static wheel weight balance.</div>
+                    </div>
+
+                    <div id="notice-bias" class="notice-box notice-info" style="display: none;">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <div><strong>Bias-Ply / Heavy Casing:</strong> Dosage increased by +1 pack size to compensate for heavier diagonal carcass imbalances.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 2: Universal Extrapolator (Physics Engine) -->
+    <section id="tab-extrapolator" class="tab-pane">
+        <div class="grid-layout">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Universal Physics Extrapolator</h2>
+                    <p class="card-subtitle">Calculate optimal bead mass for custom, prototype, racing or agricultural tires</p>
+                </div>
+
+                <div class="form-group" style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" id="ext-flotation" style="accent-color: var(--accent-orange); width: 18px; height: 18px;">
+                        <span>Flotation format (e.g. 37" OD × 13.5" Width)</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" id="ext-bias" style="accent-color: var(--accent-orange); width: 18px; height: 18px;">
+                        <span>Bias-Ply / Heavy Ply Casing (+35%)</span>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label for="ext-width" class="form-label">Tire Width (mm or inches in flotation mode)</label>
+                    <input type="number" id="ext-width" class="form-input" value="385" step="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="ext-ratio" class="form-label">Aspect Ratio (%) or Flotation Width (inches)</label>
+                    <input type="number" id="ext-ratio" class="form-input" value="65" step="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="ext-rim" class="form-label">Rim Diameter (inches)</label>
+                    <input type="number" id="ext-rim" class="form-input" value="22.5" step="0.5">
+                </div>
+            </div>
+
+            <!-- Mathematical Derivation Output -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Physics & Mathematical Breakdown</h2>
+                    <p class="card-subtitle">Real-time derivation based on surface area and casing inertia</p>
+                </div>
+
+                <ul id="ext-explanation" style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.95rem; color: var(--text-secondary);">
+                    <li>Adjust input values on the left to compute live physics extrapolation.</li>
+                </ul>
+
+                <div style="margin-top: 1.5rem; padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
+                    <div style="font-weight: 700; margin-bottom: 0.5rem; color: var(--accent-orange);">Governing Formulas:</div>
+                    <code style="font-family: var(--font-mono); font-size: 0.85rem; display: block; line-height: 1.6;">
+                        A_tread = π × (OD / 1000) × (Width / 1000) [m²]<br>
+                        m_light = 239.0 × (A_tread)^1.26 [g]  (R &lt; 19.5")<br>
+                        m_heavy = 260.8 × (A_tread)^1.41 [g]  (R ≥ 19.5")<br>
+                        m_final = m_th × (isBiasPly ? 1.35 : 1.0)
+                    </code>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 3: Fleet & Workshop Manager -->
+    <section id="tab-fleet" class="tab-pane">
+        <div class="grid-layout">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Vehicle & Axle Configuration</h2>
+                    <p class="card-subtitle">Configure wheels per axle to compute workshop bulk quantities</p>
+                </div>
+
+                <!-- Steer Axle -->
+                <div class="axle-row">
+                    <div class="axle-info">
+                        <span class="axle-name">Steer Axle (Essieu Directeur)</span>
+                        <select id="fleet-steer-select" class="form-select" style="margin-top: 0.4rem; padding: 0.4rem;"></select>
+                    </div>
+                    <div class="axle-controls">
+                        <div class="tire-stepper">
+                            <input type="number" id="fleet-steer-count" class="form-input" value="2" min="0" max="8" style="width: 60px; text-align: center;">
+                            <span style="font-size: 0.85rem; color: var(--text-secondary);">tires</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Drive Axle -->
+                <div class="axle-row">
+                    <div class="axle-info">
+                        <span class="axle-name">Drive Axle(s) (Essieu Moteur Jumelé)</span>
+                        <select id="fleet-drive-select" class="form-select" style="margin-top: 0.4rem; padding: 0.4rem;"></select>
+                    </div>
+                    <div class="axle-controls">
+                        <div class="tire-stepper">
+                            <input type="number" id="fleet-drive-count" class="form-input" value="4" min="0" max="16" style="width: 60px; text-align: center;">
+                            <span style="font-size: 0.85rem; color: var(--text-secondary);">tires</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trailer Axle -->
+                <div class="axle-row">
+                    <div class="axle-info">
+                        <span class="axle-name">Trailer Axle(s) (Semi-Remorque)</span>
+                        <select id="fleet-trailer-select" class="form-select" style="margin-top: 0.4rem; padding: 0.4rem;"></select>
+                    </div>
+                    <div class="axle-controls">
+                        <div class="tire-stepper">
+                            <input type="number" id="fleet-trailer-count" class="form-input" value="6" min="0" max="24" style="width: 60px; text-align: center;">
+                            <span style="font-size: 0.85rem; color: var(--text-secondary);">tires</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fleet Output Summary -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Workshop Packaging Summary</h2>
+                    <p class="card-subtitle">Optimal distribution between individual insert bags and Fleet Tubs</p>
+                </div>
+
+                <div class="fleet-tot-grid">
+                    <div class="fleet-tot-card">
+                        <div id="fleet-total-tires" class="val">12</div>
+                        <div class="lbl">Total Vehicle Wheels</div>
+                    </div>
+                    <div class="fleet-tot-card">
+                        <div id="fleet-total-weight" class="val">5.44 kg</div>
+                        <div class="lbl">Total Bead Mass</div>
+                    </div>
+                </div>
+
+                <div style="font-size: 0.85rem; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 0.75rem;">Required Insert Bags & Fleet Tubs:</div>
+                <div id="fleet-breakdown-list"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 4: Science & Guidelines -->
+    <section id="tab-science" class="tab-pane">
+        <div class="card" style="margin-bottom: 2rem;">
+            <div class="card-header">
+                <h2 class="card-title">How Dynamic Balancing Beads Work</h2>
+                <p class="card-subtitle">Scientific principles and installation procedure</p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 1.5rem 0;">
+                <div style="background: var(--bg-tertiary); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass); text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">1️⃣</div>
+                    <strong style="color: var(--accent-orange); display: block; margin-bottom: 0.25rem;">TOSS</strong>
+                    <span style="font-size: 0.85rem; color: var(--text-secondary);">Drop the pre-measured self-opening bag straight into the unmounted tire cavity.</span>
+                </div>
+                <div style="background: var(--bg-tertiary); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass); text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">2️⃣</div>
+                    <strong style="color: var(--accent-orange); display: block; margin-bottom: 0.25rem;">MOUNT</strong>
+                    <span style="font-size: 0.85rem; color: var(--text-secondary);">Mount the tire onto the wheel rim following standard mechanical workshop procedures.</span>
+                </div>
+                <div style="background: var(--bg-tertiary); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass); text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">3️⃣</div>
+                    <strong style="color: var(--accent-orange); display: block; margin-bottom: 0.25rem;">INFLATE</strong>
+                    <span style="font-size: 0.85rem; color: var(--text-secondary);">Inflate to manufacturer specified pressure using dry compressed air.</span>
+                </div>
+                <div style="background: var(--bg-tertiary); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass); text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">4️⃣</div>
+                    <strong style="color: var(--accent-orange); display: block; margin-bottom: 0.25rem;">DRIVE</strong>
+                    <span style="font-size: 0.85rem; color: var(--text-secondary);">As wheels spin, centrifugal force continuously shifts beads opposite the heavy spot.</span>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
+                <div style="background: var(--bg-tertiary); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--accent-cyan);">TPMS & CTIS Compatibility</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;">
+                        High-precision tempered micro-glass beads are 100% compatible with Tire Pressure Monitoring Sensors (TPMS) and Central Tire Inflation Systems (CTIS). The spherical beads do not generate dust and will not damage inner liners, wheel alloy surfaces, or sensor valves.
+                    </p>
+                </div>
+                <div style="background: var(--bg-tertiary); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--accent-amber);">Bias-Ply & Retread Rule</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;">
+                        Bias-ply tires and heavy vocational retreads exhibit significantly higher casing stiffness and inherent manufacturing mass asymmetry. For these tires, always select <strong>one bag size larger</strong> than the standard radial recommendation (+35% mass).
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <div>OpenTireBalance • Open-Source Tire Balance Calculator (MIT License)</div>
+        <div class="footer-links">
+            <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+            <a href="#" onclick="alert('OpenTireBalance is an open-source educational and workshop utility. Magnum+ is a registered trademark of Martins Industries.'); return false;">Disclaimer</a>
+        </div>
+    </footer>
+</div>
+
+<!-- Scripts -->
+<script src="js/tires-data.js"></script>
+<script src="js/calculator.js"></script>
+<script src="js/visualizer.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>

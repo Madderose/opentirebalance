@@ -1,0 +1,88 @@
+{
+  "id": "12",
+  "name": "Sticker color codes for calculator results.xlsx",
+  "description": "Sticker color codes for calculator results.xlsx",
+  "author": "2",
+  "last_modified": "2019-12-06 15:57:25",
+  "data": [
+    [
+      "LTP60",
+      "a4a7a9"
+    ],
+    [
+      "LTP100",
+      "812064"
+    ],
+    [
+      "LTP150",
+      "47967f"
+    ],
+    [
+      "LTP200",
+      "f37021"
+    ],
+    [
+      "MTP250",
+      "e44132"
+    ],
+    [
+      "MTP300",
+      "eeb41e"
+    ],
+    [
+      "MTP400",
+      "0054a6"
+    ],
+    [
+      "MTP500",
+      "9bc13c"
+    ],
+    [
+      "DPP600",
+      "87a7ab"
+    ],
+    [
+      "DPP700",
+      "cfa980"
+    ]
+  ],
+  "options": {
+    "last_editor": 2,
+    "table_head": false,
+    "table_foot": false,
+    "alternating_row_colors": false,
+    "row_hover": false,
+    "print_name": false,
+    "print_name_position": "above",
+    "print_description": false,
+    "print_description_position": "below",
+    "extra_css_classes": "",
+    "use_datatables": true,
+    "datatables_sort": true,
+    "datatables_filter": true,
+    "datatables_paginate": true,
+    "datatables_lengthchange": true,
+    "datatables_paginate_entries": 10,
+    "datatables_info": true,
+    "datatables_scrollx": false,
+    "datatables_custom_commands": ""
+  },
+  "visibility": {
+    "rows": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "columns": [
+      1,
+      1
+    ]
+  }
+}
