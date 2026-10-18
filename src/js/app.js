@@ -1,10 +1,14 @@
 /**
  * OpenTireBalance — Main Application Controller & UI Logic
+ * Integrated Full French & English i18n & Accessible Modal
  * MIT License (c) 2026 OpenTireBalance Contributors
  */
 
 document.addEventListener('DOMContentLoaded', () => {
     'use strict';
+
+    const i18n = window.OpenTireI18n;
+    if (i18n) i18n.init();
 
     const calc = window.OpenTireCalculator;
     calc.init();
@@ -50,30 +54,49 @@ document.addEventListener('DOMContentLoaded', () => {
     const fleetTotalWeight = document.getElementById('fleet-total-weight');
     const fleetBreakdownList = document.getElementById('fleet-breakdown-list');
 
+    // Modal Elements
+    const disclaimerModal = document.getElementById('disclaimer-modal');
+    const openDisclaimerBtn = document.getElementById('open-disclaimer-btn');
+    const modalCloseBtn = document.getElementById('modal-close-btn');
+    const modalCloseIconBtn = document.getElementById('modal-close-icon-btn');
+
     // 1. Initialize Tabs
     document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-selected', 'false');
+            });
             document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
 
             btn.classList.add('active');
+            btn.setAttribute('aria-selected', 'true');
             const targetId = btn.getAttribute('data-tab');
             const pane = document.getElementById(targetId);
             if (pane) pane.classList.add('active');
         });
     });
 
-    // 2. Initialize Unit Switcher
+    // 2. Initialize Language Switcher (FR / EN)
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const lang = btn.getAttribute('data-lang');
+            if (i18n) i18n.setLanguage(lang);
+        });
+    });
+
+    // 3. Initialize Unit Switcher (Metric / Imperial)
     document.querySelectorAll('.unit-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             currentUnit = btn.getAttribute('data-unit');
             if (currentTire) updateResultCard(currentTire);
+            updateFleetSummary();
         });
     });
 
-    // 3. Initialize Theme Toggle & Persistence
+    // 4. Initialize Theme Toggle & Persistence
     const themeBtn = document.getElementById('theme-toggle-btn');
     const themeIcon = themeBtn ? themeBtn.querySelector('svg') : null;
 
@@ -84,23 +107,23 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (e) {}
 
         if (themeIcon) {
-            if (theme === 'light') {
+            const isLight = theme === 'light';
+            if (isLight) {
                 // Sun Icon
                 themeIcon.innerHTML = `
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
                 `;
-                themeBtn.setAttribute('title', 'Switch to Dark Mode');
+                themeBtn.setAttribute('title', i18n ? i18n.get('theme_toggle_dark') : 'Switch to Dark Mode');
             } else {
                 // Moon Icon
                 themeIcon.innerHTML = `
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
                 `;
-                themeBtn.setAttribute('title', 'Switch to Light Mode');
+                themeBtn.setAttribute('title', i18n ? i18n.get('theme_toggle_light') : 'Switch to Light Mode');
             }
         }
     }
 
-    // Load initial theme from localStorage
     const savedTheme = localStorage.getItem('opentirebalance_theme') || 'dark';
     applyTheme(savedTheme);
 
@@ -112,14 +135,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 4. Populate Cascade Rims
+    // 5. Populate Cascade Rims
     function populateRims() {
         const rims = calc.getRims();
-        selectRim.innerHTML = '<option value="">&darr; Select Rim Diameter &darr;</option>';
+        const defaultText = i18n ? i18n.get('select_rim_default') : '↓ Select Rim Diameter ↓';
+        const rimSuffix = i18n ? i18n.get('rim_unit_suffix') : '" Rim';
+        
+        selectRim.innerHTML = `<option value="">${defaultText}</option>`;
         rims.forEach(rim => {
             const opt = document.createElement('option');
             opt.value = rim;
-            opt.textContent = `${rim}" Rim`;
+            opt.textContent = `${rim}${rimSuffix}`;
             selectRim.appendChild(opt);
         });
     }
@@ -127,17 +153,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     selectRim.addEventListener('change', () => {
         const rimVal = selectRim.value;
-        selectRatio.innerHTML = '<option value="">&darr; Select Aspect Ratio &darr;</option>';
-        selectWidth.innerHTML = '<option value="">&darr; Select Width &darr;</option>';
+        const defaultRatioText = i18n ? i18n.get('select_ratio_default') : '↓ Select Aspect Ratio ↓';
+        const selectRatioFirst = i18n ? i18n.get('select_ratio_first') : '↓ Select Rim First ↓';
+        const selectWidthFirst = i18n ? i18n.get('select_width_first') : '↓ Select Ratio First ↓';
+
+        selectRatio.innerHTML = `<option value="">${rimVal ? defaultRatioText : selectRatioFirst}</option>`;
+        selectWidth.innerHTML = `<option value="">${selectWidthFirst}</option>`;
         selectRatio.disabled = !rimVal;
         selectWidth.disabled = true;
 
         if (rimVal) {
             const ratios = calc.getRatios(rimVal);
+            const standardCommText = i18n ? i18n.get('ratio_standard_commercial') : 'Standard Commercial (88%)';
             ratios.forEach(r => {
                 const opt = document.createElement('option');
                 opt.value = r;
-                opt.textContent = r === 'n/a' ? 'Standard Commercial (88%)' : r;
+                opt.textContent = r === 'n/a' ? standardCommText : r;
                 selectRatio.appendChild(opt);
             });
         }
@@ -146,7 +177,10 @@ document.addEventListener('DOMContentLoaded', () => {
     selectRatio.addEventListener('change', () => {
         const rimVal = selectRim.value;
         const ratioVal = selectRatio.value;
-        selectWidth.innerHTML = '<option value="">&darr; Select Width &darr;</option>';
+        const defaultWidthText = i18n ? i18n.get('select_width_default') : '↓ Select Width ↓';
+        const selectWidthFirst = i18n ? i18n.get('select_width_first') : '↓ Select Ratio First ↓';
+
+        selectWidth.innerHTML = `<option value="">${ratioVal ? defaultWidthText : selectWidthFirst}</option>`;
         selectWidth.disabled = !ratioVal;
 
         if (rimVal && ratioVal) {
@@ -173,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 5. Autocomplete Fuzzy Search
+    // 6. Autocomplete Fuzzy Search
     searchInput.addEventListener('input', () => {
         const q = searchInput.value.trim();
         if (q.length < 2) {
@@ -184,7 +218,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const matches = calc.search(q, 8);
         if (matches.length === 0) {
-            searchResults.innerHTML = '<div style="padding: 0.85rem 1rem; color: var(--text-muted); font-size: 0.9rem;">No matching tire in catalog. Switch to Extrapolator tab for custom dimensions.</div>';
+            const noResultsText = i18n ? i18n.get('search_no_results') : 'No matching tire in catalog.';
+            searchResults.innerHTML = `<div style="padding: 0.85rem 1rem; color: var(--text-muted); font-size: 0.9rem;">${noResultsText}</div>`;
             searchResults.style.display = 'block';
             return;
         }
@@ -213,14 +248,13 @@ document.addEventListener('DOMContentLoaded', () => {
         searchResults.style.display = 'block';
     });
 
-    // Close search dropdown on click outside
     document.addEventListener('click', (e) => {
         if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
             searchResults.style.display = 'none';
         }
     });
 
-    // 6. Display Result Function
+    // 7. Display Result Function
     function displayTireResult(tire) {
         currentTire = tire;
         updateResultCard(tire);
@@ -245,12 +279,12 @@ document.addEventListener('DOMContentLoaded', () => {
         recTreadArea.textContent = `${tire.tread_area_m2} m²`;
         recTubSku.textContent = tire.tub_sku || 'N/A';
 
-        // Notes / alerts
+        // Notices
         noticeStatic.style.display = tire.static_balance_required ? 'flex' : 'none';
         noticeBias.style.display = tire.is_bias_ply ? 'flex' : 'none';
     }
 
-    // 7. Universal Extrapolator Controller
+    // 8. Universal Extrapolator Controller
     function runExtrapolation() {
         const width = extWidth.value;
         const ratio = extRatio.value;
@@ -269,8 +303,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         displayTireResult(result);
-
-        // Render explanation
         extExplanation.innerHTML = result.explanation.map(step => `<li>${step}</li>`).join('');
     }
 
@@ -278,27 +310,31 @@ document.addEventListener('DOMContentLoaded', () => {
         if (elem) elem.addEventListener('input', runExtrapolation);
     });
 
-    // 8. Fleet Manager Controller
+    // 9. Fleet Manager Controller
     function populateFleetSelects() {
         const popularSizes = [
             '315/80R22.5', '295/80R22.5', '385/65R22.5', '315/70R22.5',
             '11R22.5', '12R22.5', '275/70R22.5', '445/45R19.5', '235/75R17.5'
         ];
 
+        const defaultOptionText = i18n ? i18n.get('fleet_choose_tire') : '-- Choose Tire Size --';
+
         [fleetSteerSelect, fleetDriveSelect, fleetTrailerSelect].forEach(sel => {
             if (!sel) return;
-            sel.innerHTML = '<option value="">-- Choose Pneu / Tire Size --</option>';
+            const curVal = sel.value;
+            sel.innerHTML = `<option value="">${defaultOptionText}</option>`;
             popularSizes.forEach(s => {
                 const opt = document.createElement('option');
                 opt.value = s;
                 opt.textContent = s;
                 sel.appendChild(opt);
             });
+            if (curVal) sel.value = curVal;
         });
 
-        fleetSteerSelect.value = '315/80R22.5';
-        fleetDriveSelect.value = '315/80R22.5';
-        fleetTrailerSelect.value = '385/65R22.5';
+        if (!fleetSteerSelect.value) fleetSteerSelect.value = '315/80R22.5';
+        if (!fleetDriveSelect.value) fleetDriveSelect.value = '315/80R22.5';
+        if (!fleetTrailerSelect.value) fleetTrailerSelect.value = '385/65R22.5';
     }
     populateFleetSelects();
 
@@ -331,7 +367,9 @@ document.addEventListener('DOMContentLoaded', () => {
             fleetTotalWeight.textContent = `${fleetResult.totalLbs} lbs (${fleetResult.totalOunces} oz)`;
         }
 
-        // Breakdown list
+        const bagsWord = i18n ? i18n.get('fleet_bags_label') : 'bags';
+        const tubWord = i18n ? i18n.get('fleet_tub_label') : 'Tub:';
+
         fleetBreakdownList.innerHTML = '';
         Object.values(fleetResult.bagBreakdown).forEach(item => {
             const li = document.createElement('div');
@@ -342,12 +380,12 @@ document.addEventListener('DOMContentLoaded', () => {
             li.style.borderBottom = '1px solid var(--border-glass)';
             li.innerHTML = `
                 <div style="display:flex; align-items:center; gap:0.5rem;">
-                    <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:${item.meta.color_hex};"></span>
+                    <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:${item.meta.color_hex};" aria-hidden="true"></span>
                     <strong>${item.sku}</strong> (${currentUnit === 'metric' ? item.meta.grams + 'g' : item.meta.ounces + 'oz'})
                 </div>
                 <div>
-                    <strong>${item.count} bags</strong> (${currentUnit === 'metric' ? item.totalGrams + ' g' : (item.totalGrams * 0.035274).toFixed(1) + ' oz'})
-                    ${item.meta.tub_sku ? `<span style="margin-left:0.5rem; font-size:0.75rem; color:var(--accent-orange);">(Tub: ${item.meta.tub_sku})</span>` : ''}
+                    <strong>${item.count} ${bagsWord}</strong> (${currentUnit === 'metric' ? item.totalGrams + ' g' : (item.totalGrams * 0.035274).toFixed(1) + ' oz'})
+                    ${item.meta.tub_sku ? `<span style="margin-left:0.5rem; font-size:0.75rem; color:var(--accent-orange);">(${tubWord} ${item.meta.tub_sku})</span>` : ''}
                 </div>
             `;
             fleetBreakdownList.appendChild(li);
@@ -358,7 +396,60 @@ document.addEventListener('DOMContentLoaded', () => {
         if (elem) elem.addEventListener('change', updateFleetSummary);
     });
 
-    // Default Load: Load first popular tire (315/80R22.5)
+    // 10. Accessible Modal Management (WCAG 2.1 AA)
+    let previousActiveElement = null;
+
+    function openModal() {
+        if (!disclaimerModal) return;
+        previousActiveElement = document.activeElement;
+        disclaimerModal.style.display = 'flex';
+        // Trigger CSS transition
+        setTimeout(() => disclaimerModal.classList.add('open'), 10);
+        if (modalCloseBtn) modalCloseBtn.focus();
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        if (!disclaimerModal) return;
+        disclaimerModal.classList.remove('open');
+        setTimeout(() => {
+            disclaimerModal.style.display = 'none';
+            document.body.style.overflow = '';
+            if (previousActiveElement) previousActiveElement.focus();
+        }, 200);
+    }
+
+    if (openDisclaimerBtn) openDisclaimerBtn.addEventListener('click', openModal);
+    if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);
+    if (modalCloseIconBtn) modalCloseIconBtn.addEventListener('click', closeModal);
+
+    if (disclaimerModal) {
+        disclaimerModal.addEventListener('click', (e) => {
+            if (e.target === disclaimerModal) closeModal();
+        });
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && disclaimerModal && disclaimerModal.classList.contains('open')) {
+            closeModal();
+        }
+    });
+
+    // 11. Listen for Language Change Events
+    window.addEventListener('languageChanged', () => {
+        populateRims();
+        populateFleetSelects();
+        updateFleetSummary();
+        if (currentTire) updateResultCard(currentTire);
+        runExtrapolation();
+        // Update theme toggle tooltip
+        const curTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+        if (themeBtn) {
+            themeBtn.setAttribute('title', i18n.get(curTheme === 'light' ? 'theme_toggle_dark' : 'theme_toggle_light'));
+        }
+    });
+
+    // Initial Load: Default to 315/80R22.5
     const initialTire = calc.search('315/80R22.5', 1)[0] || calc.tires[0];
     if (initialTire) {
         displayTireResult(initialTire);

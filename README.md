@@ -127,7 +127,12 @@ git push -u origin main
 
 ---
 
-## 6. License & Disclaimer
-
 * **License:** Distributed under the **MIT License**.
-* **Disclaimer:** OpenTireBalance is an independent open-source educational and workshop engineering utility. Magnum+ is a registered trademark of Martins Industries.
+* **Repository:** [https://github.com/jonashopp/opentirebalance](https://github.com/jonashopp/opentirebalance)
+* **Bilingual Support:** 100% French (`fr`) and English (`en`) localized interfaces with instant dynamic switching and persistent preferences.
+* **Accessibility (a11y) & Ally Norms:** Full WCAG 2.1 AA compliant contrast ratios, accessible modal dialog with focus management, keyboard navigation (Escape to close, Tab navigation), and zero tracking cookies.
+* **Disclaimer & Trademarks Notice:**
+  * **MAGNUM+®** is a registered trademark of **Martins Industries Inc.** and **Martins Europe BV**.
+  * Other third-party marks, including Counteract®, Equal®, and Michelin®, remain the exclusive property of their respective trademark holders.
+  * **OpenTireBalance** is an independent, non-affiliated open-source educational and engineering calculation tool. It is not endorsed, certified, or sponsored by Martins Industries or tire manufacturers.
+  * Calculations are provided for reference. Workshop mechanics and fleet operators must always consult OEM tire load ratings, wheel manufacturer specifications, and safety guidelines for pressurized tire inflation.

@@ -231,7 +231,17 @@
             const multiBagCount = final_m_th > 700 ? Math.ceil(final_m_th / 596) : 1;
             const meta = this.skus[recommended_sku];
 
-            const explanation = [
+            const i18n = window.OpenTireI18n;
+            const explanation = i18n ? [
+                i18n.get('ext_area_desc', { area: tread_area_m2.toFixed(3), od: Math.round(od_mm), w: Math.round(w_mm) }),
+                i18n.get(isHeavyCommercial ? 'ext_cat_heavy' : 'ext_cat_light'),
+                i18n.get('ext_dosage_desc', {
+                    g: final_m_th.toFixed(1),
+                    oz: (final_m_th * 0.035274).toFixed(1),
+                    bias: isBiasPly ? i18n.get('ext_bias_note') : ''
+                }),
+                i18n.get('ext_pack_desc', { sku: recommended_sku, g: meta.grams, oz: meta.ounces })
+            ] : [
                 `Tread Casing Surface Area: ${tread_area_m2.toFixed(3)} m² (OD: ${Math.round(od_mm)} mm, Width: ${Math.round(w_mm)} mm).`,
                 `Model Category: ${isHeavyCommercial ? 'Commercial Truck / Bus (TBR ≥ 19.5")' : 'Light Truck / 4x4 / Passenger (< 19.5")'}.`,
                 `Theoretical Continuous Dosage: ${final_m_th.toFixed(1)} g (${(final_m_th * 0.035274).toFixed(1)} oz)${isBiasPly ? ' (Includes +35% Bias-Ply correction factor)' : ''}.`,
