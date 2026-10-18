@@ -128,7 +128,7 @@ git push -u origin main
 ---
 
 * **License:** Distributed under the **MIT License**.
-* **Repository:** [https://github.com/jonashopp/opentirebalance](https://github.com/jonashopp/opentirebalance)
+* **Repository:** [https://github.com/Madderose/opentirebalance](https://github.com/Madderose/opentirebalance)
 * **Bilingual Support:** 100% French (`fr`) and English (`en`) localized interfaces with instant dynamic switching and persistent preferences.
 * **Accessibility (a11y) & Ally Norms:** Full WCAG 2.1 AA compliant contrast ratios, accessible modal dialog with focus management, keyboard navigation (Escape to close, Tab navigation), and zero tracking cookies.
 * **Disclaimer & Trademarks Notice:**
